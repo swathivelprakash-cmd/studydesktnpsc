@@ -45,12 +45,29 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
           test -s android/app/upload-keystore.jks
 
-      - name: Configure Android Build and Signing
+      - name: Verify Keystore
+        env:
+          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          keytool -list \
+            -keystore android/app/upload-keystore.jks \
+            -storepass "$STORE_PASSWORD" \
+            -alias "$KEY_ALIAS"
+
+      - name: Configure Signing
         env:
           STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          cat >> android/gradle.properties <<EOF
+          RELEASE_STORE_FILE=upload-keystore.jks
+          RELEASE_STORE_PASSWORD=$STORE_PASSWORD
+          RELEASE_KEY_ALIAS=$KEY_ALIAS
+          RELEASE_KEY_PASSWORD=$KEY_PASSWORD
+          EOF
+
           python3 - <<'PY'
           from pathlib import Path
           import re
@@ -58,37 +75,26 @@ jobs:
           p = Path("android/app/build.gradle")
           s = p.read_text()
 
-          if "compileSdk" not in s:
+          if "signingConfigs {" not in s:
               s = re.sub(
                   r'android\s*\{',
-                  'android {\n    compileSdkVersion 36',
-                  s,
-                  count=1
-              )
-
-          signing = """
+                  '''android {
               signingConfigs {
                   release {
-                      storeFile file("upload-keystore.jks")
-                      storePassword System.getenv("STORE_PASSWORD")
-                      keyAlias System.getenv("KEY_ALIAS")
-                      keyPassword System.getenv("KEY_PASSWORD")
+                      storeFile file(RELEASE_STORE_FILE)
+                      storePassword RELEASE_STORE_PASSWORD
+                      keyAlias RELEASE_KEY_ALIAS
+                      keyPassword RELEASE_KEY_PASSWORD
                   }
               }
-          """
-
-          if "signingConfigs" not in s:
-              s = re.sub(
-                  r'(\s*)buildTypes\s*\{',
-                  lambda m: '\n' + signing + '\n' + m.group(1) + 'buildTypes {',
+          ''',
                   s,
                   count=1
               )
 
-          pattern = r'(buildTypes\s*\{\s*release\s*\{)'
           if "signingConfig signingConfigs.release" not in s:
               s = re.sub(
-                  pattern,
+                  r'(buildTypes\s*\{\s*release\s*\{)',
                   r'\1\n            signingConfig signingConfigs.release',
                   s,
                   count=1
@@ -101,7 +107,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew bundleRelease
+          ./gradlew bundleRelease --stacktrace
 
       - name: Upload Signed AAB
         uses: actions/upload-artifact@v4
