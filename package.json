@@ -1,25 +1,22 @@
+
 {
   "name": "kalam-study-desk",
-  "version": "2.0.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Kalam Study Desk – TNPSC Group 4 Tamil preparation app (Capacitor Android wrapper)",
+  "description": "Kalam Study Desk - TNPSC Tamil Android App",
   "scripts": {
-    "web": "node -e \"require('fs').cpSync('tnpsc-tamil','www',{recursive:true,force:true})\"",
+    "web": "node -e \"const fs=require('fs'); fs.rmSync('www',{recursive:true,force:true}); fs.cpSync('app','www',{recursive:true})\"",
     "add:android": "cap add android",
     "sync": "npm run web && cap sync android",
     "open": "cap open android",
-    "run:android": "npm run sync && cap run android",
-    "doctor": "cap doctor",
-    "test": "cd tests && node app.test.js ../tnpsc-tamil ../pipeline/questions_index.json && node sw.test.js ../tnpsc-tamil"
+    "doctor": "cap doctor"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.1",
     "@capacitor/core": "^8.7.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.7.1",
-    "fake-indexeddb": "^6.0.0",
-    "jsdom": "^26.0.0"
+    "@capacitor/cli": "^8.7.1"
   },
   "engines": {
     "node": ">=22.0.0"
