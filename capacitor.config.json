@@ -1,0 +1,13 @@
+{
+  "appId": "com.velprakash.tnpsctamil",
+  "appName": "Kalam Study Desk",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#14213D",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}

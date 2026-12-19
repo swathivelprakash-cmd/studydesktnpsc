@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ta"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kalam Study Desk</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#14213D">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#F2F5F9;--card:#fff;--ink:#14213D;--mut:#5B6678;--ac:#0F766E;--acs:#D9F0EC;--bad:#B42318;--bads:#FCE4E1;--line:#DCE2EA}
+@media(prefers-color-scheme:dark){:root{--bg:#0E1526;--card:#172037;--ink:#E8ECF4;--mut:#9AA6BC;--ac:#3CC4B4;--acs:#123A3A;--bad:#FF8A7A;--bads:#4A1E1A;--line:#27324D}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans Tamil","Latha","Nirmala UI",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 calc(64px + env(safe-area-inset-bottom))}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:1.35rem;margin:4px 0 2px}h2{font-size:1.1rem;margin:18px 0 8px}
+.sub{color:var(--mut);font-size:.9rem;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:600}
+.btn.alt{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:.9rem}
+.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:11px 12px;margin:8px 0}
+.opt.ok{background:var(--acs);border-color:var(--ac)}.opt.no{background:var(--bads);border-color:var(--bad)}
+.q{font-size:1.1rem;font-weight:600;margin:6px 0 10px}
+.bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:13px 2px;font-size:.74rem;color:var(--mut)}
+nav button.on{color:var(--ac);font-weight:700;box-shadow:inset 0 3px 0 var(--ac)}
+.note p{margin:0 0 6px}.tag{color:var(--ac);font-size:.85rem;font-weight:600}
+.big{font-size:2rem;font-weight:700;line-height:1.2}.mut{color:var(--mut)}
+.lock{opacity:.6}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.st{text-align:center}.st .big{font-size:1.6rem}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;background:var(--card);border-bottom:1px solid var(--line);padding:6px 10px}
+header .mb{border:0;background:none;font-size:1.6rem;line-height:1;padding:6px 10px;color:var(--ink)}
+header b{font-size:1rem}
+#off{display:none;background:var(--bads);color:var(--bad);padding:6px 12px;font-size:.85rem;text-align:center}
+#dr{position:fixed;inset:0;z-index:50;display:none}#dr.on{display:block}
+#dr .bk{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+#dr .pn{position:absolute;top:0;bottom:0;left:0;width:min(82%,320px);background:var(--card);padding:calc(18px + env(safe-area-inset-top)) 0 16px;overflow:auto}
+#dr .hd{padding:0 18px 14px;border-bottom:1px solid var(--line);margin-bottom:6px}
+#dr .mi{display:block;width:100%;text-align:left;padding:13px 18px;border:0;background:none;color:var(--ink);font:inherit;text-decoration:none;cursor:pointer}
+#dr hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+</style></head><body>
+<header><button class="mb" aria-label="மெனு" onclick="menu(1)">☰</button><span id="lg"></span><b id="nm"></b></header>
+<div id="off">இணைய இணைப்பு இல்லை – ஆஃப்லைன் முறை. பயிற்சி, தேர்வுகள் வேலை செய்யும்; வாங்குதல், ஆர்டர் இணையம் தேவை.</div>
+<div id="dr"></div>
+<main id="app"></main>
+<p class="mut" style="max-width:640px;margin:0 auto;padding:0 16px 12px;font-size:.8rem">இது TNPSC அல்லது தமிழ்நாடு அரசின் அதிகாரப்பூர்வ செயலி அல்ல. · <a href="privacy-policy.html" style="color:var(--ac)">தனியுரிமைக் கொள்கை</a></p>
+<nav id="nav"></nav>
+<script>
+const DATA=__DATA__,SYL=DATA.s;
+const UN={I:"அலகு I – இலக்கணம்",II:"அலகு II – சொற்களஞ்சியம்",III:"அலகு III – எழுத்துத் திறன்",IV:"அலகு IV – கலைச்சொற்கள்",V:"அலகு V – படித்தல்",VI:"அலகு VI – மொழிபெயர்ப்பு",VII:"அலகு VII – இலக்கியம்",G:"பொதுக் குறிப்புகள்"};
+const FREE_MOCKS=1,LOCK=true;
+const CFG={NAME:'Kalam Study Desk',VER:'2.0',
+ DEV:'உங்கள் பெயர் / நிறுவனம்',EMAIL:'YOUR_EMAIL@example.com',
+ MRP:199,PRICE:129,PDF:199,PRINT:360,BOOK:'Kalam Study Desk – TNPSC குழு 4 தமிழ்',
+ WA:'91XXXXXXXXXX',UPI:'',PDF_URL:'',PLAY_URL:'',
+ SKU_FULL:'full_access',SKU_PDF:'book_pdf',
+ FREE_TOPICS:['e1','a9'],DAILY_FREE:true,DAILY_N:20};
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const pct=(c,a)=>a?Math.round(100*c/a):0;
+const fmt=s=>String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const ymd=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function rng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
+const sh=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const uq=a=>{const s=new Set();return a.filter(q=>!s.has(q.q)&&s.add(q.q))};
+const QM={};DATA.q.forEach(q=>QM[q.id]=q);
+const TP={};SYL.forEach(u=>u.g.forEach(g=>g.t.forEach(t=>{t.u=u.id;TP[t.id]=t})));
+const tn=id=>(TP[id]||{n:'மற்றவை'}).n;
+const qOf=id=>DATA.q.filter(q=>q.t==((TP[id]||{}).al||id));
+
+/* ---------- storage: validate, migrate, mirror to IndexedDB ---------- */
+const isO=x=>x&&typeof x=='object'&&!Array.isArray(x),isN=x=>typeof x=='number'&&isFinite(x);
+function norm(r){
+ const o=isO(r)?r:{},c=x=>isO(x)?{...x}:{};
+ const qs=c(o.qs),wr=c(o.wr),bm=c(o.bm),dc=c(o.dc);
+ Object.keys(qs).forEach(k=>{const v=qs[k];if(!(Array.isArray(v)&&v.length>=2&&v.slice(0,3).every(isN)))delete qs[k]});
+ Object.keys(wr).forEach(k=>{const v=wr[k];if(!isO(v)||!isN(v.n))delete wr[k];else{v.f=v.f?1:0}});
+ Object.keys(bm).forEach(k=>{if(!bm[k])delete bm[k]});
+ Object.keys(dc).forEach(k=>{const v=dc[k];if(!isO(v)||!Array.isArray(v.ids)||!/^\d{4}-\d\d-\d\d$/.test(k))delete dc[k];else{v.ans=isO(v.ans)?v.ans:{};v.done=v.done===true;v.sec=isN(v.sec)?v.sec:0}});
+ return{v:2,a:isN(o.a)?o.a:0,c:isN(o.c)?o.c:0,cat:c(o.cat),
+  mocks:(Array.isArray(o.mocks)?o.mocks:[]).filter(m=>isO(m)&&isN(m.s)&&isN(m.n)&&m.n>0),
+  prem:o.prem===true,pdf:o.pdf===true,twa:o.twa===true,qs,wr,bm,dc,
+  dcu:Array.isArray(o.dcu)?o.dcu.filter(x=>typeof x=='string'):[],last:typeof o.last=='string'?o.last:''}}
+function loadS(){
+ let raw=null,r=null;
+ try{raw=localStorage.getItem('tt1');r=raw?JSON.parse(raw):null}catch(e){try{if(raw)localStorage.setItem('tt1_bad',raw)}catch(_){}}
+ return norm(r)}
+let S=loadS();
+const IDBN='kalam-study-desk';
+function idbOp(mode,fn){return new Promise((res,rej)=>{try{const r=indexedDB.open(IDBN,1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>rej(r.error);
+ r.onsuccess=()=>{const db=r.result,tx=db.transaction('kv',mode),rq=fn(tx.objectStore('kv'));tx.oncomplete=()=>{db.close();res(rq.result)};tx.onerror=()=>rej(tx.error)}}catch(e){rej(e)}})}
+let mt=null;
+function save(){
+ const j=JSON.stringify(S);
+ try{localStorage.setItem('tt1',j)}catch(e){}
+ if(window.indexedDB){clearTimeout(mt);mt=setTimeout(()=>idbOp('readwrite',s=>s.put(j,'S')).catch(()=>{}),300)}}
+async function restoreMirror(){
+ if(!window.indexedDB)return;
+ if(S.a||S.mocks.length||Object.keys(S.qs).length||Object.keys(S.dc).length)return;
+ try{const m=await idbOp('readonly',s=>s.get('S'));if(m){const r=norm(JSON.parse(m));if(r.a||r.mocks.length||Object.keys(r.dc).length||Object.keys(r.qs).length){S=r;save()}}}catch(e){}}
+
+/* ---------- state, helpers ---------- */
+let tab='home',run=null,tm=null,sn='',RV=null,REF=null,rq='',rp=0,tv=null,uo=null;
+const TABS=[['home','முகப்பு'],['syl','பாடத்திட்டம்'],['mock','தேர்வு'],['prog','பகுப்பாய்வு'],['store','கடை']];
+function nav(){$('#nav').innerHTML=TABS.map(t=>`<button class="${tab==t[0]?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('')}
+function go(t){clearInterval(tm);run=null;tv=null;RV=null;tab=t;draw();scrollTo(0,0)}
+function draw(){nav();({home,syl,mock,prog,store,about,daily,wrong,bm})[tab]()}
+const rr=()=>run?quiz():RV?showReview():draw();
+function tbm(id){if(S.bm[id])delete S.bm[id];else S.bm[id]=1;save();rr()}
+const bmIds=()=>Object.keys(S.bm).filter(k=>QM[k]);
+const activeWrong=()=>Object.keys(S.wr).filter(k=>QM[k]&&!S.wr[k].f);
+const bar=(l,p,r)=>`<div class="card"><div class="row" style="justify-content:space-between"><b>${l}</b><span class="mut">${r}</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`;
+const donut=p=>`<svg width="96" height="96" viewBox="0 0 36 36" role="img" aria-label="${p}%"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--line)" stroke-width="3.5"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--ac)" stroke-width="3.5" stroke-dasharray="${p} ${100-p}" transform="rotate(-90 18 18)"/><text x="18" y="20.6" text-anchor="middle" font-size="8" fill="currentColor">${p}%</text></svg>`;
+const spark=v=>v.length<2?'':`<svg viewBox="0 0 100 30" width="100%" height="48" preserveAspectRatio="none" role="img" aria-label="trend"><polyline fill="none" stroke="var(--ac)" stroke-width="2" points="${v.map((y,i)=>(i*100/(v.length-1)).toFixed(1)+','+(28-y*.26).toFixed(1)).join(' ')}"/></svg>`;
+function exOf(q){
+ if(q.ex)return q.ex;const a=q.o[q.a],m=q.q.match(/“(.*)”/),k=m?m[1]:'';
+ if(q.c=='தொழில்நுட்பச் சொற்கள்')return `மூலப் பட்டியலின்படி “${k}” என்பதன் தமிழ்ச்சொல்: ${a}.`;
+ if(q.c=='சொற்பொருள்')return `மூலப் பட்டியலின்படி “${k}” என்பதன் பொருள்: ${a}.`;
+ if(q.c=='பிரித்தெழுதுக')return `மூலப் பட்டியலின்படி: ${k} = ${a}.`;
+ if(q.c=='சேர்த்தெழுதுக')return `மூலப் பட்டியலின்படி: ${q.q.replace(/ – சேர்த்து எழுதுக$/,'')} = ${a}.`;
+ return''}
+const NOEX='இந்த வினாவுக்கு விளக்கம் இன்னும் சேர்க்கப்படவில்லை.';
+
+/* ---------- attempt recording ---------- */
+function rec(v,ok){
+ const n=Date.now(),s=S.qs[v.id]=S.qs[v.id]||[0,0,0];
+ s[0]++;if(ok)s[1]++;s[2]=n;S.a++;if(ok)S.c++;
+ const c=S.cat[v.c]=S.cat[v.c]||{a:0,c:0};c.a++;if(ok)c.c++;
+ if(!ok){const w=S.wr[v.id]=S.wr[v.id]||{n:0,f:0};w.n++;w.f=0;w.ts=n}
+ else if(S.wr[v.id]&&!S.wr[v.id].f){S.wr[v.id].f=1;S.wr[v.id].fx=n}}
+function agg(){
+ const U={},T={};
+ DATA.q.forEach(q=>{const u=U[q.un]=U[q.un]||{tot:0,at:0,a:0,c:0},t=T[q.t]=T[q.t]||{tot:0,at:0,a:0,c:0};u.tot++;t.tot++;
+  const s=S.qs[q.id];if(s){u.at++;t.at++;u.a+=s[0];u.c+=s[1];t.a+=s[0];t.c+=s[1]}});
+ return{U,T}}
+function streak(){let n=0,d=new Date();if(!(S.dc[ymd(d)]||{}).done)d.setDate(d.getDate()-1);while((S.dc[ymd(d)]||{}).done){n++;d.setDate(d.getDate()-1)}return n}
+function bestStreak(){let b=0,c=0,p=null;Object.keys(S.dc).filter(k=>S.dc[k].done).sort().forEach(k=>{const t=new Date(k+'T00:00:00');if(p&&Math.round((t-p)/864e5)==1)c++;else c=1;b=Math.max(b,c);p=t});return b}
+
+/* ---------- header, menu, offline indicator ---------- */
+const LOGO=s=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100" role="img" aria-label="logo"><rect width="100" height="100" rx="22" fill="#14213D"/><path d="M18 30l32 8v38l-32-8z" fill="#fff"/><path d="M82 30L50 38v38l32-8z" fill="#E8ECF4"/><path d="M34 50l11 11 21-22" fill="none" stroke="#0F766E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function menu(o){
+ const d=$('#dr');if(!o){d.classList.remove('on');return}
+ const I=[['home','முகப்பு'],['syl','பாடத்திட்டம்'],['daily','தினசரி சவால்'],['mock','மாதிரித் தேர்வு'],['wrong','தவறான விடைகள்'],['bm','புக்மார்க்குகள்'],['prog','பகுப்பாய்வு'],['store','கடை']];
+ d.innerHTML=`<div class="bk" onclick="menu(0)"></div><div class="pn"><div class="hd">${LOGO(56)}<h2 style="margin:8px 0 0">${CFG.NAME}</h2><div class="mut" style="font-size:.85rem">பதிப்பு ${CFG.VER}</div></div>
+ ${I.map(x=>`<button class="mi" onclick="menu(0);go('${x[0]}')">${x[1]}</button>`).join('')}<hr>
+ <button class="mi" onclick="menu(0);go('about')">இந்தச் செயலி பற்றி</button>
+ <a class="mi" href="privacy-policy.html" target="_blank">தனியுரிமைக் கொள்கை</a>
+ <a class="mi" href="https://wa.me/${CFG.WA}?text=${encodeURIComponent(CFG.NAME+' – பிழை / கருத்து:')}" target="_blank">பிழை / கருத்து தெரிவிக்க</a>
+ <a class="mi" href="mailto:${CFG.EMAIL}">தொடர்புக்கு</a>
+ <button class="mi" onclick="share()">செயலியைப் பகிர்</button></div>`;
+ d.classList.add('on')}
+async function share(){const u=CFG.PLAY_URL||location.origin;try{if(navigator.share)await navigator.share({title:CFG.NAME,text:CFG.NAME+' – TNPSC தமிழ் பயிற்சி',url:u});else await navigator.clipboard.writeText(u)}catch(e){}menu(0)}
+function about(){
+ app.innerHTML=`<div style="text-align:center;padding-top:8px">${LOGO(88)}<h1>${CFG.NAME}</h1><p class="sub">பதிப்பு ${CFG.VER}</p></div>
+ <div class="card"><p>TNPSC குழு 4 தமிழ் தகுதி மற்றும் மதிப்பீட்டுத் தேர்வுக்கான தனிப்பட்ட கல்வி உதவிச் செயலி. பாடத்திட்டத்தின் 7 அலகுகள் வாரியாகக் குறிப்புகள், பயிற்சி வினாக்கள், தினசரி சவால், மாதிரித் தேர்வு.</p>
+ <p><b>மறுப்பு:</b> இது TNPSC அல்லது தமிழ்நாடு அரசின் அதிகாரப்பூர்வ செயலி அல்ல; அவற்றுடன் எந்தத் தொடர்பும் இல்லை.</p>
+ <p>சில வினாக்கள் தொகுப்புப் பட்டியல்களிலிருந்து தானாக உருவாக்கப்பட்டவை. பிழை கண்டால் மெனுவில் "பிழை / கருத்து தெரிவிக்க" மூலம் அறிவிக்கவும்.</p></div>
+ <div class="card"><b>உருவாக்கியவர்:</b> ${CFG.DEV}<br><b>மின்னஞ்சல்:</b> <a href="mailto:${CFG.EMAIL}" style="color:var(--ac)">${CFG.EMAIL}</a></div>
+ <div class="card">பதிவு / கணக்கு தேவையில்லை. உங்கள் மதிப்பெண்கள் உங்கள் சாதனத்திலேயே சேமிக்கப்படும். <a href="privacy-policy.html" target="_blank" style="color:var(--ac)">தனியுரிமைக் கொள்கை</a></div>`}
+const offUpd=()=>{$('#off').style.display=navigator.onLine?'none':'block'};
+
+/* ---------- dashboard ---------- */
+function weakUnit(A){const l=SYL.map(u=>({n:u.n,x:A.U[u.id]})).filter(o=>o.x&&o.x.a>=5).map(o=>({n:o.n,p:pct(o.x.c,o.x.a)})).sort((a,b)=>a.p-b.p);return l[0]}
+function home(){
+ const A=agg(),tot=DATA.q.length,at=Object.keys(S.qs).filter(k=>QM[k]).length,acc=pct(S.c,S.a),d=ymd(),r=S.dc[d],st=streak(),wu=weakUnit(A),wc=activeWrong().length,bc=bmIds().length;
+ const na=r?Object.keys(r.ans).length:0;
+ const ds=r&&r.done?`✓ ${r.s}/${r.n} · ${fmt(r.sec)}`:na?`தொடர்கிறது (${na}/${r.ids.length})`:'இன்னும் தொடங்கவில்லை';
+ const rm=S.mocks.slice(-3).reverse();
+ app.innerHTML=`<h1>வணக்கம்!</h1><p class="sub">இன்றைய பயிற்சியைத் தொடங்குவோம்.</p>
+ <div class="card"><div class="tag">இன்றைய சவால் · ${CFG.DAILY_N} வினாக்கள்</div><p style="margin:4px 0 10px">${ds}</p><button class="btn" onclick="go('daily')">${r&&r.done?'முடிவைப் பார்':na?'தொடர்க':'சவாலைத் தொடங்கு'}</button></div>
+ <div class="gr"><div class="card st"><div class="big">🔥 ${st}</div><div class="mut">தொடர் நாட்கள்</div></div><div class="card st"><div class="big">${acc}%</div><div class="mut">துல்லியம்</div></div>
+ <div class="card st"><div class="big">${S.a}</div><div class="mut">விடையளித்தவை</div></div><div class="card st"><div class="big">${at}/${tot}</div><div class="mut">பயிற்சி செய்த வினாக்கள்</div></div></div>
+ ${bar('மொத்த முன்னேற்றம்',pct(at,tot),pct(at,tot)+'%')}
+ <div class="card"><div class="tag">பலவீனமான அலகு</div><p style="margin:4px 0 0">${wu?`${wu.n} – ${wu.p}% சரி`:'போதுமான தரவு இல்லை (குறைந்தது 5 வினாக்களுக்கு விடையளிக்கவும்)'}</p></div>
+ <div class="card"><div class="tag">தொடர்ந்து கற்க</div><p style="margin:4px 0 10px">${S.last&&TP[S.last]?esc(TP[S.last].n):'பாடத்திட்டத்தில் ஒரு தலைப்பைத் தேர்வு செய்யவும்'}</p>${S.last&&TP[S.last]?`<button class="btn" onclick="openT('${S.last}')">தொடர்க</button>`:`<button class="btn" onclick="go('syl')">பாடத்திட்டம்</button>`}</div>
+ <div class="gr"><div class="card st"><div class="big">${wc}</div><div class="mut">தவறான விடைகள்</div><button class="chip" style="margin-top:8px" onclick="go('wrong')">பயிற்சி</button></div>
+ <div class="card st"><div class="big">${bc}</div><div class="mut">புக்மார்க்குகள்</div><button class="chip" style="margin-top:8px" onclick="go('bm')">திற</button></div></div>
+ <div class="card"><div class="tag">சமீபத்திய மாதிரித் தேர்வுகள்</div>${rm.length?rm.map(m=>`<div class="row" style="justify-content:space-between"><span>${m.d}</span><b>${m.s}/${m.n} · ${accOf(m)}%</b></div>`).join(''):'<p class="mut" style="margin:4px 0 0">இன்னும் தேர்வுகள் இல்லை.</p>'}</div>`}
+
+/* ---------- daily challenge ---------- */
+function dailySet(d){
+ const r=rng('kd'+d);let pool=DATA.q.filter(q=>!S.dcu.includes(q.id));
+ if(pool.length<CFG.DAILY_N*3){S.dcu=[];pool=DATA.q}
+ const by={};pool.forEach(q=>(by[q.un]=by[q.un]||[]).push(q));
+ const U=Object.keys(by).sort().map(u=>sh(by[u],r)),out=[],seen=new Set();let k=0,guard=0;
+ while(out.length<CFG.DAILY_N&&U.some(a=>a.length)&&guard++<20000){const a=U[k++%U.length];while(a.length){const q=a.pop();if(!seen.has(q.q)){seen.add(q.q);out.push(q.id);break}}}
+ return out}
+function daily(){
+ if(!CFG.DAILY_FREE&&!S.prem){sn='தினசரி சவாலுக்கு முழுப் பதிப்பு தேவை.';return go('store')}
+ const d=ymd(),r=S.dc[d];if(r&&r.done)return dailyDone(d);
+ const na=r?Object.keys(r.ans).length:0,H=Object.keys(S.dc).filter(k=>S.dc[k].done).sort().reverse().slice(0,14);
+ app.innerHTML=`<h1>தினசரி சவால்</h1><p class="sub">ஒவ்வொரு நாளும் ${CFG.DAILY_N} புதிய வினாக்கள்</p>
+ <div class="card"><div class="gr"><div class="st"><div class="big">🔥 ${streak()}</div><div class="mut">தொடர் நாட்கள்</div></div><div class="st"><div class="big">${bestStreak()}</div><div class="mut">சிறந்த தொடர்</div></div></div>
+ <button class="btn" style="margin-top:10px" onclick="startDaily()">${na?'தொடர்க ('+na+'/'+r.ids.length+')':'சவாலைத் தொடங்கு'}</button></div>
+ <h2>வரலாறு</h2>${H.length?H.map(k=>{const x=S.dc[k];return `<div class="card row" style="justify-content:space-between"><span>${k}</span><b>${x.s}/${x.n} · ${pct(x.s,x.n)}% · ${fmt(x.sec)}</b></div>`}).join(''):'<p class="mut">இன்னும் முடித்த சவால்கள் இல்லை.</p>'}`}
+function startDaily(){
+ const d=ymd();let r=S.dc[d];if(r&&r.done)return daily();
+ if(!r){const ids=dailySet(d);if(!ids.length)return;r=S.dc[d]={ids,ans:{},sec:0,done:false};S.dcu=S.dcu.concat(ids).slice(-4000);save()}
+ const qs=r.ids.filter(i=>QM[i]).map(i=>V(QM[i],rng(d+i)));
+ run={t:'d',d,qs,i:0,s:0,pick:null,ans:{},el:r.sec||0,done:false};
+ qs.forEach((v,i)=>{if(r.ans[i]!=null&&v.p.indexOf(r.ans[i])>=0)run.ans[i]=v.p.indexOf(r.ans[i])});
+ const f=qs.findIndex((_,i)=>run.ans[i]==null);run.i=f<0?qs.length-1:f;run.pick=run.ans[run.i]??null;
+ tm=setInterval(()=>{run.el++;const e=$('#tm');if(e)e.textContent=fmt(run.el)},1000);quiz()}
+function dailyDone(d){
+ const r=S.dc[d];RV={ids:r.ids,ans:r.ids.map((_,i)=>r.ans[i]??-1),title:'தினசரி சவால் – '+d,back:'daily'};
+ result({s:r.s,n:r.n,sec:r.sec,rv:1,back:'home',extra:`<div class="card">🔥 ${streak()} நாள் தொடர் · சிறந்த தொடர்: ${bestStreak()}</div>`})}
+
+/* ---------- wrong answers & bookmarks ---------- */
+const qcard=id=>{const q=QM[id];return `<div class="card"><div class="row" style="justify-content:space-between"><span class="tag">${esc(tn(q.t))}</span><button class="chip" onclick="tbm('${id}')">${S.bm[id]?'★':'☆'}</button></div><div class="q" style="margin-bottom:0">${esc(q.q)}</div></div>`};
+function wrong(){
+ const act=activeWrong(),ever=Object.keys(S.wr).filter(k=>QM[k]),fixed=ever.length-act.length,times=ever.reduce((a,k)=>a+S.wr[k].n,0);
+ app.innerHTML=`<h1>தவறான விடைகள்</h1><div class="gr"><div class="card st"><div class="big">${act.length}</div><div class="mut">இன்னும் திருத்தவில்லை</div></div><div class="card st"><div class="big">${fixed}</div><div class="mut">திருத்தியவை</div></div>
+ <div class="card st"><div class="big">${ever.length}</div><div class="mut">மொத்தத் தவறிய வினாக்கள்</div></div><div class="card st"><div class="big">${pct(fixed,ever.length)}%</div><div class="mut">முன்னேற்றம் (${times} தவறுகள்)</div></div></div>
+ ${act.length?`<button class="btn" onclick="start('p','@wrong')">தவறியவற்றைப் பயிற்சி செய் (${Math.min(20,act.length)})</button>`:'<p class="mut">தற்போது திருத்த வேண்டிய தவறுகள் இல்லை.</p>'}
+ <h2>பட்டியல்</h2>${act.slice(0,30).map(qcard).join('')}${act.length>30?`<p class="mut">+ ${act.length-30} மேலும்</p>`:''}`}
+function bm(){
+ const l=bmIds();
+ app.innerHTML=`<h1>புக்மார்க்குகள்</h1><p class="sub">${l.length} வினாக்கள்</p>${l.length?`<button class="btn" onclick="start('p','@bm')">பயிற்சி செய் (${Math.min(20,l.length)})</button>`:'<p class="mut">வினாவில் ☆ தட்டி சேமிக்கலாம்.</p>'}${l.slice(0,50).map(qcard).join('')}${l.length>50?`<p class="mut">+ ${l.length-50} மேலும்</p>`:''}`}
+
+/* ---------- syllabus ---------- */
+const listHTML=()=>`<button class="btn" style="margin:10px 0" onclick="start('p','')">கலப்புப் பயிற்சி (${DATA.q.length} வினாக்கள்)</button>`+SYL.map(u=>`<details class="card" ${uo==u.id?'open':''} ontoggle="if(this.open)uo='${u.id}'"><summary><b>${u.n}</b> <span class="mut">· தேர்வில் ${u.quota}</span></summary>${u.g.map(g=>(g.n?`<h2>${g.n}</h2>`:'')+g.t.map(t=>`<button class="opt" onclick="openT('${t.id}')">${t.n}<br><span class="mut">${t.c} குறிப்புகள் · ${qOf(t.id).length} வினாக்கள்</span></button>`).join('')).join('')}</details>`).join('');
+async function loadRef(){if(REF)return true;try{const r=await fetch('content.json');if(!r.ok)return false;REF=await r.json();return true}catch(e){return false}}
+const noRef=()=>navigator.onLine?'ஏற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.':'இந்த உள்ளடக்கம் இந்தச் சாதனத்தில் இன்னும் சேமிக்கப்படவில்லை. ஒருமுறை இணையத்துடன் திறக்கவும்.';
+function syl(){
+ if(tv)return topic();
+ app.innerHTML=`<h1>பாடத்திட்டம்</h1><p class="sub">TNPSC குழு 4 – தமிழ் தகுதி மற்றும் மதிப்பீட்டுத் தேர்வு</p>
+ <input id="rs" placeholder="முழுப் பாடத்திலும் தேடுக…" value="${esc(rq)}" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--card);color:var(--ink)" oninput="doSearch(this.value)">${S.prem?'':`<div class="card row" style="justify-content:space-between"><span><b>சிறப்புச் சலுகை</b> <s class="mut">₹${CFG.MRP}</s> <b>₹${CFG.PRICE}</b></span><button class="btn" onclick="go('store')">முழுப் பதிப்பு</button></div>`}<div id="rl"></div>`;
+ doSearch(rq)}
+async function doSearch(v){
+ rq=v;const el=$('#rl');if(!v){el.innerHTML=listHTML();return}
+ el.innerHTML='<p class="mut">தேடுகிறது…</p>';
+ if(!await loadRef()){el.innerHTML=`<p>${noRef()}</p>`;return}
+ if(rq!=v)return;
+ const L=REF.filter(r=>r.x.includes(v));
+ el.innerHTML=`<p class="mut">${L.length} முடிவுகள்</p>`+L.slice(0,50).map(r=>`<div class="card note"><div class="tag">${esc(tn(r.t))}</div><p>${esc(r.x).replace(/\n/g,'<br>')}</p></div>`).join('')}
+function openT(id){tv=id;rp=0;S.last=id;save();tab='syl';draw();scrollTo(0,0)}
+async function topic(){
+ const t=TP[tv];app.innerHTML='<p class="mut">ஏற்றுகிறது…</p>';
+ if(!await loadRef()){app.innerHTML=`<button class="chip" onclick="tv=null;syl()">‹ பாடத்திட்டம்</button><p>${noRef()}</p>`;return}
+ const L=REF.filter(r=>r.t==(t.al||t.id)),n=qOf(t.id).length,P=40,pg=Math.max(1,Math.ceil(L.length/P));
+ app.innerHTML=`<button class="chip" onclick="tv=null;syl()">‹ பாடத்திட்டம்</button><h1 style="margin-top:12px">${t.n}</h1><p class="sub">${UN[t.u]||''}</p>
+ ${n?`<button class="btn" onclick="start('p','${t.id}')">பயிற்சி தொடங்கு (${n} வினாக்கள்)</button>`:`<p class="mut">இந்தத் தலைப்புக்கு வினாக்கள் விரைவில் சேர்க்கப்படும்.</p>`}
+ ${L.slice(rp*P,rp*P+P).map(r=>`<div class="card note"><p>${esc(r.x).replace(/\n/g,'<br>')}</p></div>`).join('')||'<p class="mut">குறிப்புகள் இல்லை.</p>'}
+ ${pg>1?`<div class="row" style="justify-content:space-between;margin:12px 0"><button class="chip" ${rp?'':'disabled'} onclick="rp--;topic();scrollTo(0,0)">‹ முந்தைய</button><span class="mut">${rp+1} / ${pg}</span><button class="chip" ${rp+1<pg?'':'disabled'} onclick="rp++;topic();scrollTo(0,0)">அடுத்து ›</button></div>`:''}`}
+
+/* ---------- quiz engine (practice p / mock m / daily d) ---------- */
+function V(q,r){const p=sh(q.o.map((_,i)=>i),r);return{id:q.id,q:q.q,o:p.map(i=>q.o[i]),a:p.indexOf(q.a),p,t:q.t,un:q.un,c:q.c,e:exOf(q)}}
+const mockSet=()=>sh(SYL.flatMap(u=>uq(sh(DATA.q.filter(q=>q.un==u.id))).slice(0,u.quota)));
+function start(t,c){
+ if(t=='p'&&c!='@wrong'&&c!='@bm'&&!S.prem&&!(c&&CFG.FREE_TOPICS.includes(c))){sn='இந்தப் பயிற்சிக்கு முழுப் பதிப்பு தேவை.';return go('store')}
+ let src;
+ if(t=='m')src=mockSet();
+ else if(c=='@wrong')src=sh(activeWrong().map(k=>QM[k])).slice(0,20);
+ else if(c=='@bm')src=sh(bmIds().map(k=>QM[k])).slice(0,20);
+ else src=uq(sh(c?qOf(c):DATA.q)).slice(0,10);
+ const qs=src.map(q=>V(q));if(!qs.length)return;
+ clearInterval(tm);
+ const tot=Math.ceil(qs.length*.9)*60;
+ run={t,qs,i:0,s:0,pick:null,ans:{},sec:tot,tot,c,el:0,done:false,t0:Date.now()};
+ if(t=='m')tm=setInterval(()=>{run.sec--;const e=$('#tm');if(e)e.textContent=fmt(Math.max(0,run.sec));if(run.sec<=0)fin()},1000);
+ quiz()}
+function quiz(){
+ const v=run.qs[run.i],t=run.t,fb=t=='p'&&run.pick!=null;
+ app.innerHTML=`<div class="row" style="justify-content:space-between"><span class="mut">${run.i+1} / ${run.qs.length}</span><button class="chip" aria-label="புக்மார்க்" onclick="tbm('${v.id}')">${S.bm[v.id]?'★ சேமிக்கப்பட்டது':'☆ சேமி'}</button>${t=='m'?`<b id="tm">${fmt(Math.max(0,run.sec))}</b>`:t=='d'?`<b id="tm">${fmt(run.el)}</b>`:''}<button class="chip" onclick="quit()">${t=='m'?'தேர்வை முடி':t=='d'?'சேமித்து வெளியேறு':'வெளியேறு'}</button></div>
+ <div class="bar" style="margin-top:8px"><i style="width:${100*run.i/run.qs.length}%"></i></div><div class="q">${esc(v.q)}</div>
+ ${v.o.map((o,k)=>{let c='';if(fb)c=k==v.a?'ok':k==run.pick?'no':'';else if(t!='p'&&run.pick==k)c='ok';return `<button class="opt ${c}" onclick="pick(${k})">${esc(o)}</button>`}).join('')}
+ ${fb?`<div class="card"><b>${run.pick==v.a?'சரி!':'தவறு.'}</b> சரியான விடை: <b>${esc(v.o[v.a])}</b><br><span class="mut">${v.e?esc(v.e):NOEX}</span></div>`:''}
+ ${run.pick!=null?`<button class="btn" onclick="next()">${run.i+1<run.qs.length?'அடுத்தது':'முடி'}</button>`:''}`}
+function pick(k){
+ const v=run.qs[run.i];
+ if(run.t=='p'){if(run.pick!=null)return;run.pick=k;const ok=k==v.a;if(ok)run.s++;rec(v,ok);save()}
+ else{run.pick=k;run.ans[run.i]=k;if(run.t=='d'){const r=S.dc[run.d];r.ans[run.i]=v.p[k];r.sec=run.el;save()}}
+ quiz()}
+function next(){run.i++;if(run.i>=run.qs.length)return fin();run.pick=run.t=='p'?null:(run.ans[run.i]??null);quiz()}
+function quit(){if(!run)return;if(run.t=='m')return fin();if(run.t=='d'){const r=S.dc[run.d];if(r){r.sec=run.el;save()}}const t=run.t;go(t=='d'?'home':'syl')}
+function fin(){
+ if(!run||run.done)return;run.done=true;clearInterval(tm);
+ const t=run.t,n=run.qs.length;
+ if(t=='p'){const s=run.s;run=null;return result({s,n,back:'syl'})}
+ const units={};let s=0;
+ run.qs.forEach((v,i)=>{const u=units[v.un]=units[v.un]||[0,0];u[1]++;const k=run.ans[i];if(k!=null){const ok=k==v.a;if(ok){s++;u[0]++}rec(v,ok)}});
+ let o;
+ if(t=='m'){
+  const id='m'+run.t0,used=Math.max(0,run.tot-Math.max(0,run.sec));
+  if(!S.mocks.some(m=>m.id==id))S.mocks.push({id,ts:run.t0,d:new Date().toLocaleDateString('ta-IN'),s,n,sec:used,acc:pct(s,n),units,ids:run.qs.map(v=>v.id),ans:run.qs.map((v,i)=>run.ans[i]!=null?v.p[run.ans[i]]:-1)});
+  RV={ids:run.qs.map(v=>v.id),ans:run.qs.map((v,i)=>run.ans[i]!=null?v.p[run.ans[i]]:-1),title:'மாதிரித் தேர்வு – விடைகள்',back:'mock'};
+  o={s,n,sec:used,rv:1,back:'mock'}}
+ else{const r=S.dc[run.d];if(!r.done){r.done=true;r.s=s;r.n=n;r.sec=run.el;r.ts=Date.now()}
+  RV={ids:r.ids,ans:r.ids.map((_,i)=>r.ans[i]??-1),title:'தினசரி சவால் – '+run.d,back:'daily'};
+  o={s,n,sec:run.el,rv:1,back:'home',extra:`<div class="card">🔥 ${streak()} நாள் தொடர்</div>`}}
+ save();run=null;result(o)}
+function result(o){
+ app.innerHTML=`<h1>முடிவு</h1><div class="card"><div class="big">${o.s} / ${o.n}</div><p class="mut">${pct(o.s,o.n)}% சரி${o.sec!=null?' · நேரம் '+fmt(o.sec):''}</p>${o.rv?`<button class="btn" onclick="showReview()">விடைகளைப் பார்</button> `:''}<button class="btn alt" onclick="go('${o.back}')">${o.rv?'திரும்பு':'மீண்டும்'}</button></div>${o.extra||''}`}
+function showReview(){
+ const R=RV;if(!R)return;
+ app.innerHTML=`<button class="chip" onclick="go('${R.back}')">‹ திரும்பு</button><h1 style="margin-top:12px">${esc(R.title)}</h1>`+R.ids.map((id,i)=>{
+  const q=QM[id];if(!q)return'';const a=R.ans[i],none=a==null||a<0,ok=a==q.a;
+  return `<div class="card"><div class="row" style="justify-content:space-between"><span class="tag">${i+1}. ${none?'விடையளிக்கவில்லை':ok?'சரி':'தவறு'}</span><button class="chip" onclick="tbm('${id}')">${S.bm[id]?'★':'☆'}</button></div><div class="q">${esc(q.q)}</div>
+  <p>உங்கள் விடை: ${none?'—':esc(q.o[a])}<br>சரியான விடை: <b>${esc(q.o[q.a])}</b></p><p class="mut">${exOf(q)?esc(exOf(q)):NOEX}</p></div>`}).join('')}
+function revM(i){const m=S.mocks[i];if(!m||!m.ids)return;RV={ids:m.ids,ans:m.ans,title:'மாதிரித் தேர்வு – '+m.d,back:'mock'};showReview()}
+
+/* ---------- mock tab, comparison, analytics ---------- */
+const accOf=m=>m.acc!=null?m.acc:pct(m.s,m.n);
+const dl=x=>x>0?`▲ +${x}`:x<0?`▼ ${x}`:'– 0';
+function cmpHTML(){
+ const M=S.mocks;if(M.length<2)return `<div class="card mut">ஒப்பிட குறைந்தது 2 மாதிரித் தேர்வுகள் தேவை.</div>`;
+ const L=M[M.length-1],P=M[M.length-2],la=accOf(L),pa=accOf(P);let u='';
+ [...new Set([...Object.keys(L.units||{}),...Object.keys(P.units||{})])].sort().forEach(k=>{const a=L.units&&L.units[k],b=P.units&&P.units[k];if(a&&b){const x=pct(a[0],a[1]),y=pct(b[0],b[1]);u+=`<div class="row" style="justify-content:space-between"><span>அலகு ${k}</span><span>${y}% → ${x}% (${dl(x-y)})</span></div>`}});
+ return `<div class="card"><b>கடந்த தேர்வுடன் ஒப்பீடு</b><p>மதிப்பெண்: ${P.s}/${P.n} → <b>${L.s}/${L.n}</b> (${dl(L.s-P.s)})<br>துல்லியம்: ${pa}% → <b>${la}%</b> (${dl(la-pa)})</p>${u||'<p class="mut">அலகு வாரி விவரம் இல்லை.</p>'}</div>`}
+function histHTML(){
+ const M=S.mocks;if(!M.length)return'';
+ const acc=M.map(accOf),best=Math.max(...acc),avg=Math.round(acc.reduce((a,b)=>a+b,0)/acc.length),bm_=M[acc.indexOf(best)];
+ return `<div class="card"><div class="gr"><div class="st"><div class="big">${best}%</div><div class="mut">சிறந்தது (${bm_.s}/${bm_.n})</div></div><div class="st"><div class="big">${avg}%</div><div class="mut">சராசரி (${M.length} தேர்வுகள்)</div></div></div>${spark(acc.slice(-12))}</div>
+ <h2>வரலாறு</h2>`+M.map((m,i)=>({m,i})).slice(-20).reverse().map(({m,i})=>`<div class="card row" style="justify-content:space-between"><span>${m.d}</span><b>${m.s}/${m.n} · ${accOf(m)}%${m.sec?' · '+fmt(m.sec):''}</b>${m.ids?`<button class="chip" onclick="revM(${i})">விடைகள்</button>`:''}</div>`).join('')}
+function mock(){
+ const ms=mockSet(),free=!LOCK||S.mocks.length<FREE_MOCKS||S.prem;
+ app.innerHTML=`<h1>மாதிரித் தேர்வு</h1><p class="sub">${ms.length} வினாக்கள் · ${Math.ceil(ms.length*.9)} நிமிடங்கள்</p>
+ <div class="card mut" style="font-size:.88rem">அலகு வாரியாக: ${SYL.map(u=>u.id+' – '+ms.filter(q=>q.un==u.id).length+'/'+u.quota).join(' · ')}<br>வினாக்கள் இல்லாத அலகுகள் விரைவில் சேர்க்கப்படும்.</div>
+ <div class="card"><p>${LOCK?'முதல் தேர்வு இலவசம். மேலும் தேர்வுகளுக்கு முழுப் பதிப்பைத் திறக்கவும்.':'அனைத்துத் தேர்வுகளும் இலவசம்.'}</p>${free?`<button class="btn" onclick="start('m','')">தேர்வைத் தொடங்கு</button>`:`<button class="btn lock" onclick="go('store')">முழுப் பதிப்பைத் திற</button>`}</div>${cmpHTML()}${histHTML()}`}
+function prog(){
+ const A=agg(),inc=S.a-S.c,acc=pct(S.c,S.a),qk=Object.keys(S.qs).filter(k=>QM[k]).length,tot=DATA.q.length;
+ const tl=Object.entries(A.T).filter(([k,t])=>t.a>=3).map(([k,t])=>({k,p:pct(t.c,t.a),a:t.a})).sort((x,y)=>x.p-y.p||y.a-x.a);
+ const row=o=>`<div class="row" style="justify-content:space-between"><span>${esc(tn(o.k))}</span><b>${o.p}% <span class="mut">(${o.a})</span></b></div>`;
+ const ever=Object.keys(S.wr).filter(k=>QM[k]),fixed=ever.length-activeWrong().length;
+ app.innerHTML=`<h1>பகுப்பாய்வு</h1>
+ <div class="card row" style="gap:16px">${donut(acc)}<div><div><b>${S.a}</b> விடையளித்தவை</div><div>✓ சரி: <b>${S.c}</b> · ✗ தவறு: <b>${inc}</b></div><div class="mut">பயிற்சி செய்த வினாக்கள்: ${qk}/${tot}</div><div class="mut">இன்னும் பயிற்சி செய்ய: ${tot-qk}</div></div></div>
+ <h2>அலகு வாரியாக</h2>${SYL.map(u=>{const x=A.U[u.id]||{tot:0,at:0,a:0,c:0};return bar(u.n,pct(x.c,x.a),x.tot?(x.a?pct(x.c,x.a)+'% · ':'– · ')+`${x.at}/${x.tot} · மீதம் ${x.tot-x.at}`:'வினாக்கள் இல்லை')}).join('')}
+ <h2>தலைப்பு வாரியாக</h2>${tl.length?`<div class="card"><div class="tag">பலவீனமான தலைப்புகள்</div>${tl.slice(0,5).map(row).join('')}</div><div class="card"><div class="tag">வலுவான தலைப்புகள்</div>${tl.slice().reverse().slice(0,5).map(row).join('')}</div>
+ <details class="card"><summary>அனைத்துத் தலைப்புகளும் (${tl.length})</summary>${tl.map(row).join('')}</details>`:'<p class="mut">ஒரு தலைப்புக்குக் குறைந்தது 3 வினாக்களுக்கு விடையளித்த பின் தெரியும்.</p>'}
+ <h2>தவறான விடைகள்</h2><div class="card">இன்னும் திருத்தவில்லை: <b>${activeWrong().length}</b> · திருத்தியவை: <b>${fixed}</b> · முன்னேற்றம்: <b>${pct(fixed,ever.length)}%</b></div>
+ <h2>மாதிரித் தேர்வு செயல்திறன்</h2>${S.mocks.length?cmpHTML()+histHTML():'<p class="mut">இன்னும் தேர்வுகள் இல்லை.</p>'}
+ <h2>பிரிவு வாரியாக</h2>${Object.keys(S.cat).map(c=>bar(esc(c),pct(S.cat[c].c,S.cat[c].a),S.cat[c].a?pct(S.cat[c].c,S.cat[c].a)+'%':'–')).join('')||'<p class="mut">தரவு இல்லை.</p>'}
+ <button class="btn alt" id="clr" onclick="clr()">முன்னேற்றத்தை அழி</button>`}
+function clr(){const b=$('#clr');
+ if(!b.dataset.s){b.dataset.s=1;b.textContent='உறுதி செய்ய மீண்டும் தட்டுக';setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent='முன்னேற்றத்தை அழி'}},4000);return}
+ S=norm({prem:S.prem,pdf:S.pdf,twa:S.twa});save();prog()}
+
+/* ---------- store: Play Billing (digital) + printed-book order ---------- */
+const TWA=()=>{if(document.referrer.startsWith('android-app://')&&!S.twa){S.twa=true;save()}return !!S.twa};
+const DG='https://play.google.com/billing';
+async function playBuy(sku){
+ const svc=await window.getDigitalGoodsService(DG);
+ const p=await new PaymentRequest([{supportedMethods:DG,data:{sku}}]).show();
+ await svc.acknowledge(p.details.purchaseToken,'onetime');await p.complete('success');return true}
+async function restore(quiet){
+ try{const l=await(await window.getDigitalGoodsService(DG)).listPurchases();
+  const has=i=>l.some(x=>x.itemId==i);let ch=false;
+  if(has(CFG.SKU_FULL)&&!S.prem){S.prem=true;ch=true}if(has(CFG.SKU_PDF)&&!S.pdf){S.pdf=true;ch=true}
+  if(ch){save();if(tab=='store')store()}else if(!quiet)msg('மீட்க எந்தக் கொள்முதலும் இல்லை.')}
+ catch(e){if(!quiet)msg('மீட்க முடியவில்லை. Play Store செயலியில் முயற்சிக்கவும்.')}}
+const msg=m=>{const e=$('#msg');if(e)e.textContent=m};
+async function buy(k){
+ if(!navigator.onLine){msg('வாங்க இணைய இணைப்பு தேவை.');return}
+ if(!TWA()||!window.getDigitalGoodsService){msg('இதை Play Store செயலியில் மட்டுமே வாங்க முடியும்.'+(CFG.PLAY_URL?' '+CFG.PLAY_URL:''));return}
+ try{await playBuy(k=='full'?CFG.SKU_FULL:CFG.SKU_PDF);if(k=='full')S.prem=true;else S.pdf=true;save();store()}
+ catch(e){msg('கொள்முதல் முடியவில்லை. மீண்டும் முயற்சிக்கவும்.')}}
+function order(how){
+ const v=i=>($('#'+i).value||'').trim(),n=v('on'),p=v('op'),ad=v('oa'),pc=v('oc');
+ if(!navigator.onLine){msg('ஆர்டர் செய்ய இணைய இணைப்பு தேவை.');return}
+ if(!n||!/^\d{10}$/.test(p)||!ad||!/^\d{6}$/.test(pc)){msg('பெயர், 10 இலக்க எண், முகவரி, 6 இலக்க பின்கோடு சரியாக உள்ளிடவும்.');return}
+ if(how=='wa'){const tx=`அச்சுப் புத்தக ஆர்டர்: ${CFG.BOOK}\nவிலை: ₹${CFG.PRINT} + கூரியர் கட்டணம்\nபெயர்: ${n}\nதொலைபேசி: ${p}\nமுகவரி: ${ad}\nபின்கோடு: ${pc}`;window.open('https://wa.me/'+CFG.WA+'?text='+encodeURIComponent(tx),'_blank')}
+ else{if(!CFG.UPI){msg('UPI இன்னும் அமைக்கப்படவில்லை. WhatsApp மூலம் ஆர்டர் செய்யவும்.');return}location.href=`upi://pay?pa=${CFG.UPI}&pn=${encodeURIComponent(CFG.NAME)}&am=${CFG.PRINT}&cu=INR&tn=${encodeURIComponent('Printed book')}`}}
+function store(){
+ const inp=(id,ph,ex='')=>`<input id="${id}" placeholder="${ph}" ${ex} style="width:100%;padding:10px;margin:4px 0;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--card);color:var(--ink)">`;
+ app.innerHTML=`<h1>கடை</h1>${sn?`<div class="card" style="border-color:var(--bad)">${sn}</div>`:''}
+ <div class="card"><div class="tag">சிறப்புச் சலுகை</div><h2 style="margin:4px 0">முழுப் பதிப்பு</h2><p class="mut">அனைத்துத் தலைப்புப் பயிற்சிகளும் எல்லா மாதிரித் தேர்வுகளும்.</p>
+  <div><s class="mut">₹${CFG.MRP}</s> <span class="big">₹${CFG.PRICE}</span></div>${S.prem?'<p><b>✓ திறக்கப்பட்டது</b></p>':`<button class="btn" onclick="buy('full')">₹${CFG.PRICE}-க்குத் திற</button>`}</div>
+ <div class="card"><h2 style="margin:0 0 4px">புத்தகம் – PDF</h2><p class="mut">உடனடி டிஜிட்டல் பதிவிறக்கம்.</p><div class="big">₹${CFG.PDF}</div>
+  ${S.pdf?(CFG.PDF_URL?`<p><a class="btn" style="display:inline-block;text-decoration:none" href="${CFG.PDF_URL}" target="_blank">PDF பதிவிறக்கு</a></p>`:'<p><b>✓ வாங்கப்பட்டது</b></p>'):`<button class="btn" onclick="buy('pdf')">₹${CFG.PDF}-க்கு வாங்கு</button>`}</div>
+ <div class="card"><h2 style="margin:0 0 4px">புத்தகம் – அச்சுப் பதிப்பு</h2><div class="big">₹${CFG.PRINT} <span class="mut" style="font-size:1rem">+ கூரியர் கட்டணம்</span></div><p class="mut">கூரியர் கட்டணம் உங்கள் பின்கோடுக்கு ஏற்ப ஆர்டரை உறுதி செய்யும்போது தெரிவிக்கப்படும்.</p>
+  ${inp('on','பெயர்')}${inp('op','தொலைபேசி (10 இலக்கம்)','inputmode="numeric" maxlength="10"')}${inp('oa','முழு முகவரி')}${inp('oc','பின்கோடு','inputmode="numeric" maxlength="6"')}
+  <div class="row" style="margin-top:8px"><button class="btn" onclick="order('wa')">WhatsApp-இல் ஆர்டர்</button><button class="btn alt" onclick="order('upi')">UPI-இல் செலுத்து</button></div></div>
+ <p id="msg" class="mut"></p>${TWA()?`<button class="chip" onclick="restore()">வாங்கியதை மீட்டெடு</button>`:''}`;sn=''}
+
+/* ---------- boot ---------- */
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+$('#lg').innerHTML=LOGO(30);$('#nm').textContent=CFG.NAME;
+addEventListener('keydown',e=>{if(e.key=='Escape')menu(0)});
+addEventListener('online',offUpd);addEventListener('offline',offUpd);offUpd();
+if(TWA()&&window.getDigitalGoodsService)restore(true);
+restoreMirror().finally(()=>{draw();if(navigator.onLine)setTimeout(()=>loadRef(),3000)});
+</script></body></html>
